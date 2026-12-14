@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blockchain & Rastreabilidade | Tomate Orgânico — USP/ESALQ</title>
+<meta name="description" content="Plataforma de análise da viabilidade econômica e rastreabilidade blockchain na cadeia produtiva do tomate orgânico — Sistemas Participativos de Garantia (SPG).">
+<meta name="author" content="Adriano Rodrigues de Araujo">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="assets/data.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <div class="overlay" :class="{show:sidebarOpen}" @click="sidebarOpen=false"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" :class="{open:sidebarOpen}">
+    <div class="brand">
+      <div class="logo">
+        <div class="mark">🍅</div>
+        <div>
+          <h1>AgroChain</h1>
+          <div class="sub">Rastreabilidade & SPG</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="group-label">Análise</div>
+      <button v-for="s in navMain" :key="s.id" :class="{active:screen===s.id}" @click="go(s.id)">
+        <span class="ic">{{s.icon}}</span>{{s.label}}
+      </button>
+      <div class="group-label">Tecnologia</div>
+      <button v-for="s in navTech" :key="s.id" :class="{active:screen===s.id}" @click="go(s.id)">
+        <span class="ic">{{s.icon}}</span>{{s.label}}
+      </button>
+    </nav>
+    <div class="foot">
+      <b style="color:#cfe6d8">Adriano R. de Araujo</b><br>
+      MBA Agronegócios · USP/ESALQ<br>
+      <span style="opacity:.7">Piracicaba — SP</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" @click="sidebarOpen=true">☰</button>
+      <div class="crumbs">AgroChain <span>/</span> <b>{{currentLabel}}</b></div>
+      <div class="spacer"></div>
+      <span class="badge-live"><span class="dot"></span> Dados do estudo</span>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ VISÃO GERAL ============ -->
+      <section v-if="screen==='overview'" class="screen">
+        <div class="hero">
+          <div class="eyebrow">Cadeia de blocos · Certificação socioambiental</div>
+          <h2>Transparência e viabilidade econômica na cadeia do tomate orgânico</h2>
+          <p>Uso da tecnologia blockchain como suporte à rastreabilidade da cadeia produtiva, tornando transparentes ao consumidor as práticas adotadas pelo produtor ao longo do tempo — com análise financeira de três Sistemas Participativos de Garantia (SPG).</p>
+          <div class="chips">
+            <span class="chip">VPL · TIR · Monte Carlo</span>
+            <span class="chip">3 locais analisados</span>
+            <span class="chip">Projeção de 5 anos</span>
+            <span class="chip">Contratos inteligentes</span>
+          </div>
+        </div>
+
+        <div class="grid g4">
+          <div class="card metric"><div class="accent-bar"></div><div class="label">VPL médio</div><div class="value">R$ 7.036<small>,81</small></div><div class="delta">Local 1 — ANC (Campinas)</div></div>
+          <div class="card metric"><div class="accent-bar"></div><div class="label">TIR média</div><div class="value">26,93<small>%</small></div><div class="delta">Locais 1 e 2</div></div>
+          <div class="card metric tomato"><div class="accent-bar"></div><div class="label">Economia c/ blockchain</div><div class="value">R$ 1.440<small>,61</small></div><div class="delta">Local 1 — redução de custo</div></div>
+          <div class="card metric amber"><div class="accent-bar"></div><div class="label">Custo-benefício</div><div class="value">0,43<small>%</small></div><div class="delta">Melhor índice — Local 2</div></div>
+        </div>
+
+        <h3 class="section-h">Indicadores financeiros por local</h3>
+        <div class="grid g2">
+          <div class="card">
+            <h4 style="margin-bottom:16px;color:var(--green-900)">VPL — Valor Presente Líquido (R$)</h4>
+            <div class="chart-box"><canvas id="chartVPL"></canvas></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-bottom:16px;color:var(--green-900)">TIR — Taxa Interna de Retorno (%)</h4>
+            <div class="chart-box"><canvas id="chartTIR"></canvas></div>
+          </div>
+        </div>
+
+        <h3 class="section-h">Custo de produção: com vs. sem blockchain</h3>
+        <div class="card">
+          <div class="chart-box"><canvas id="chartCusto"></canvas></div>
+        </div>
+
+        <div class="note">
+          <b>Resultado central:</b> o tomate orgânico apresenta melhor desempenho financeiro com a adoção da tecnologia de cadeia de blocos quando comparado ao tomate de mesa orgânico sem a adoção da tecnologia blockchain.
+        </div>
+      </section>
+
+      <!-- ============ CONTEXTO ============ -->
+      <section v-if="screen==='contexto'" class="screen">
+        <div class="eyebrow">Contexto & Objetivos</div>
+        <h2 class="page-title">O problema da confiabilidade na cadeia orgânica</h2>
+        <p class="page-lead">Diante de um cenário de escassez de confiabilidade, como reduzir as incertezas que permeiam a cadeia produtiva de orgânicos no Brasil? Como a tecnologia pode elevar a confiança dos consumidores sobre a procedência dos produtos?</p>
+
+        <div class="grid g2">
+          <div class="card pad-lg">
+            <h3 style="color:var(--green-900);margin-bottom:12px">Mercado de orgânicos</h3>
+            <p style="color:var(--ink-soft);font-size:.95rem">Cerca de <b>15% da população urbana brasileira</b> afirma ter consumido algum alimento ou bebida orgânica. O mercado movimentou aproximadamente <b>R$ 4 bilhões</b>, motivado por saúde, bem-estar, proteção ambiental e ausência de agrotóxicos.</p>
+            <div class="tag-row">
+              <span class="tag">Alface</span><span class="tag">Tomate</span><span class="tag">Verduras</span>
+            </div>
+          </div>
+          <div class="card pad-lg">
+            <h3 style="color:var(--green-900);margin-bottom:12px">Marco regulatório</h3>
+            <p style="color:var(--ink-soft);font-size:.95rem">O <b>SisOrg</b> (MAPA) é formado pelos <b>Sistemas Participativos de Garantia (SPG)</b> e pela Certificação por Auditoria — ambos podem utilizar o selo SisOrg, conforme a Lei 10.831/2003 e o Decreto 6.323/2007.</p>
+            <div class="tag-row">
+              <span class="tag">Lei 10.831/2003</span><span class="tag">Decreto 6.323/2007</span><span class="tag">SisOrg</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-h">Perguntas de pesquisa</h3>
+        <div class="grid g3">
+          <div class="card"><div class="pill tomato">Quem produziu?</div><p style="margin-top:12px;font-size:.9rem;color:var(--ink-soft)">Rastrear a origem e a identidade do produtor responsável por cada lote.</p></div>
+          <div class="card"><div class="pill tomato">O que foi utilizado?</div><p style="margin-top:12px;font-size:.9rem;color:var(--ink-soft)">Registrar insumos, práticas e manejo adotados ao longo do ciclo.</p></div>
+          <div class="card"><div class="pill tomato">Quais as condições?</div><p style="margin-top:12px;font-size:.9rem;color:var(--ink-soft)">Documentar condições de trabalho e conformidade socioambiental.</p></div>
+        </div>
+
+        <h3 class="section-h">Objetivos do trabalho</h3>
+        <div class="card pad-lg">
+          <div class="flow">
+            <div class="flow-step"><div class="node">1</div><div class="body"><h4>Análise econômica e tecnológica</h4><p>Avaliar três associações/cooperativas de agricultura orgânica (ANC, ECOVIDA e COAPOI) quanto à viabilidade de adoção do blockchain.</p></div></div>
+            <div class="flow-step"><div class="node">2</div><div class="body"><h4>Rastreabilidade de origem ao consumidor</h4><p>Investigar a cadeia de blocos como sistema confiável de registros distribuídos, integrando dados de cada etapa produtiva.</p></div></div>
+            <div class="flow-step"><div class="node">3</div><div class="body"><h4>Certificação via contratos inteligentes</h4><p>Sistematizar as regras da certificação orgânica do SPG com smart contracts, permitindo fiscalização mútua entre produtores.</p></div></div>
+            <div class="flow-step"><div class="node">4</div><div class="body"><h4>Blockchain como inovação no setor</h4><p>Propor o blockchain como modelo de inovação na horticultura orgânica familiar.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ METODOLOGIA ============ -->
+      <section v-if="screen==='metodologia'" class="screen">
+        <div class="eyebrow">Material & Métodos</div>
+        <h2 class="page-title">Como a viabilidade foi calculada</h2>
+        <p class="page-lead">Análise descritiva e exploratória com dados secundários (MAPA, CONAB, Embrapa, IBGE, FGV, CEPEA/ESALQ, EPAGRI), operacionalizados em gráficos e tabelas.</p>
+
+        <div class="tabs">
+          <button v-for="t in metTabs" :key="t.id" :class="{active:metTab===t.id}" @click="metTab=t.id">{{t.label}}</button>
+        </div>
+
+        <div v-if="metTab==='custos'" class="grid g3">
+          <div class="card"><div class="pill green">COE</div><h4 style="margin:12px 0 8px;color:var(--green-900)">Custos Operacionais Efetivos</h4><p style="font-size:.9rem;color:var(--ink-soft)">Custos variáveis ou despesas diretas com desembolso financeiro, do preparo do solo até a colheita.</p></div>
+          <div class="card"><div class="pill green">CI</div><h4 style="margin:12px 0 8px;color:var(--green-900)">Custos Indiretos</h4><p style="font-size:.9rem;color:var(--ink-soft)">Custos fixos e despesas indiretas: terra, depreciações, manutenção, impostos.</p></div>
+          <div class="card"><div class="pill tomato">CT</div><h4 style="margin:12px 0 8px;color:var(--green-900)">Custo Total</h4><p style="font-size:.9rem;color:var(--ink-soft)">Somatório dos dispêndios diretos e indiretos (COE + CI).</p></div>
+        </div>
+
+        <div v-if="metTab==='indicadores'" class="grid g2">
+          <div class="card pad-lg"><h4 style="color:var(--green-900);margin-bottom:10px">VPL — Valor Presente Líquido</h4><p style="font-size:.92rem;color:var(--ink-soft)">Soma dos fluxos de caixa descontados a uma taxa mínima de atratividade. VPL positivo indica viabilidade econômica do projeto.</p></div>
+          <div class="card pad-lg"><h4 style="color:var(--green-900);margin-bottom:10px">TIR — Taxa Interna de Retorno</h4><p style="font-size:.92rem;color:var(--ink-soft)">Taxa que zera o VPL. Quanto maior que o custo de oportunidade, mais atrativo o investimento.</p></div>
+          <div class="card pad-lg"><h4 style="color:var(--green-900);margin-bottom:10px">Método de Monte Carlo</h4><p style="font-size:.92rem;color:var(--ink-soft)">Simulação para identificar o risco do empreendimento, variando parâmetros de custo e produtividade.</p></div>
+          <div class="card pad-lg"><h4 style="color:var(--green-900);margin-bottom:10px">Certificação IBD</h4><p style="font-size:.92rem;color:var(--ink-soft)">Custos de certificação do Instituto Biodinâmico, aceitos nacional e internacionalmente (América, Europa, Ásia).</p></div>
+        </div>
+
+        <div v-if="metTab==='cenarios'" class="card pad-lg">
+          <h4 style="color:var(--green-900);margin-bottom:14px">Dois parâmetros para o limite econômico</h4>
+          <div class="flow">
+            <div class="flow-step"><div class="node">A</div><div class="body"><h4>Comparação com vs. sem blockchain</h4><p>Contraste direto dos custos de produção entre os dois cenários tecnológicos.</p></div></div>
+            <div class="flow-step"><div class="node">B</div><div class="body"><h4>Percentual de benefício e efeito no custo</h4><p>Assume-se um percentual de benefício e mede-se seu impacto nos custos operacionais.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LOCAIS ============ -->
+      <section v-if="screen==='locais'" class="screen">
+        <div class="eyebrow">Áreas de estudo</div>
+        <h2 class="page-title">Três Sistemas Participativos de Garantia</h2>
+        <p class="page-lead">Associações e cooperativas de agricultura orgânica analisadas nas regiões de Campinas (SP), Sul do Brasil e Serra da Ibiapaba (CE).</p>
+
+        <div class="tabs">
+          <button v-for="l in locais" :key="l.id" :class="{active:localTab===l.id}" @click="localTab=l.id">{{l.nome}}</button>
+        </div>
+
+        <div v-for="l in locais" :key="l.id" v-show="localTab===l.id">
+          <div class="grid g2">
+            <div class="card pad-lg">
+              <div class="pill green" style="margin-bottom:12px">{{l.regiao}}</div>
+              <h3 style="color:var(--green-900);margin-bottom:10px">{{l.nomeCompleto}}</h3>
+              <p style="font-size:.94rem;color:var(--ink-soft);margin-bottom:16px">{{l.descricao}}</p>
+              <div class="tag-row">
+                <span class="tag" v-for="t in l.tags" :key="t">{{t}}</span>
+              </div>
+            </div>
+            <div class="card pad-lg">
+              <h4 style="color:var(--green-900);margin-bottom:14px">Dados geográficos e produtivos</h4>
+              <div class="result-row"><span>Fundação</span><b>{{l.fundacao}}</b></div>
+              <div class="result-row"><span>Coordenadas</span><b style="font-size:.8rem">{{l.coord}}</b></div>
+              <div class="result-row"><span>Altitude</span><b>{{l.altitude}}</b></div>
+              <div class="result-row"><span>Temperatura média</span><b>{{l.temp}}</b></div>
+              <div class="result-row"><span>Pluviosidade</span><b>{{l.chuva}}</b></div>
+              <div class="result-row"><span>Mercados atendidos</span><b style="font-size:.8rem">{{l.mercado}}</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RESULTADOS ============ -->
+      <section v-if="screen==='resultados'" class="screen">
+        <div class="eyebrow">Resultados financeiros</div>
+        <h2 class="page-title">Indicadores e cenários de adoção</h2>
+        <p class="page-lead">Projeção para um período de 5 anos, com levantamento de custos de produção, certificação e preço de venda no mercado interno do tomate orgânico.</p>
+
+        <h3 class="section-h">Indicadores por local</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Local</th><th class="num">VPL (R$)</th><th class="num">TIR (%)</th><th class="num">Custo produção (R$)</th></tr></thead>
+            <tbody>
+              <tr v-for="r in resultados" :key="r.local">
+                <td><b>{{r.local}}</b><br><span style="font-size:.78rem;color:var(--muted)">{{r.nome}}</span></td>
+                <td class="num pos">{{fmt(r.vpl)}}</td>
+                <td class="num pos">{{r.tir.toFixed(2).replace('.',',')}}%</td>
+                <td class="num">{{fmt(r.custoSem)}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-h">Cenários: com vs. sem blockchain</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Local</th><th class="num">Sem blockchain (R$)</th><th class="num">Com blockchain (R$)</th><th class="num">Economia (R$)</th><th class="num">Custo-benefício</th></tr></thead>
+            <tbody>
+              <tr v-for="r in resultados" :key="r.local">
+                <td><b>{{r.local}}</b></td>
+                <td class="num">{{fmt(r.custoSem)}}</td>
+                <td class="num pos">{{fmt(r.custoCom)}}</td>
+                <td class="num pos">{{fmt(r.custoSem - r.custoCom)}}</td>
+                <td class="num"><span class="pill green">{{r.beneficio.toFixed(2).replace('.',',')}}%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid g2" style="margin-top:24px">
+          <div class="card"><h4 style="margin-bottom:16px;color:var(--green-900)">Economia gerada pela adoção</h4><div class="chart-box sm"><canvas id="chartEconomia"></canvas></div></div>
+          <div class="card"><h4 style="margin-bottom:16px;color:var(--green-900)">Custo-benefício (%)</h4><div class="chart-box sm"><canvas id="chartBeneficio"></canvas></div></div>
+        </div>
+
+        <div class="note">
+          <b>Leitura dos dados:</b> em todos os três locais, o custo de produção com blockchain é inferior ao cenário sem a tecnologia, confirmando o melhor desempenho financeiro do tomate orgânico com a adoção da cadeia de blocos.
+        </div>
+      </section>
+
+      <!-- ============ BLOCKCHAIN & SPG ============ -->
+      <section v-if="screen==='blockchain'" class="screen">
+        <div class="eyebrow">Blockchain & Contratos Inteligentes</div>
+        <h2 class="page-title">Rastreabilidade e fiscalização mútua</h2>
+        <p class="page-lead">A cadeia de blocos como sistema confiável de registros distribuídos, integrando dados de cada etapa produtiva e servindo de base para a certificação orgânica no SPG.</p>
+
+        <h3 class="section-h">Fluxo de rastreabilidade</h3>
+        <div class="card pad-lg">
+          <div class="flow">
+            <div class="flow-step"><div class="node">🌱</div><div class="body"><h4>Produção</h4><p>Registro de insumos, manejo e práticas adotadas pelo produtor no ciclo produtivo.</p></div></div>
+            <div class="flow-step"><div class="node">🔗</div><div class="body"><h4>Registro no blockchain</h4><p>Cada evento é gravado em bloco imutável e distribuído entre os nós da rede.</p></div></div>
+            <div class="flow-step"><div class="node">✅</div><div class="body"><h4>Verificação por contrato inteligente</h4><p>Smart contracts validam automaticamente as regras da certificação orgânica do SPG.</p></div></div>
+            <div class="flow-step"><div class="node">👥</div><div class="body"><h4>Fiscalização mútua</h4><p>A rede de produtores audita as práticas dos membros, garantindo conformidade.</p></div></div>
+            <div class="flow-step"><div class="node">🛒</div><div class="body"><h4>Consumidor final</h4><p>Transparência total: o usuário acessa a procedência e as práticas ao longo do tempo.</p></div></div>
+          </div>
+        </div>
+
+        <h3 class="section-h">Contrato inteligente — exemplo conceitual</h3>
+        <div class="code">
+<span class="cm">// Regras do SPG sistematizadas em contrato inteligente</span>
+<span class="kw">contract</span> <span class="fn">CertificacaoSPG</span> {
+  <span class="kw">struct</span> Produtor { <span class="kw">string</span> nome; <span class="kw">bool</span> certificado; <span class="kw">uint</span> conformidade; }
+
+  <span class="kw">mapping</span>(<span class="kw">address</span> =&gt; Produtor) <span class="kw">public</span> produtores;
+
+  <span class="cm">// Fiscalização mútua entre membros da rede</span>
+  <span class="kw">function</span> <span class="fn">avaliar</span>(<span class="kw">address</span> membro, <span class="kw">bool</span> aprovado) <span class="kw">public</span> {
+    <span class="kw">require</span>(produtores[msg.sender].certificado, <span class="str">"Apenas membros"</span>);
+    <span class="kw">if</span> (aprovado) produtores[membro].conformidade++;
+    <span class="kw">else</span> produtores[membro].conformidade = 0;
+  }
+
+  <span class="cm">// Emissão automática do selo ao atingir conformidade</span>
+  <span class="kw">function</span> <span class="fn">emitirSelo</span>(<span class="kw">address</span> membro) <span class="kw">public</span> {
+    <span class="kw">require</span>(produtores[membro].conformidade &gt;= 3, <span class="str">"Conformidade insuficiente"</span>);
+    produtores[membro].certificado = <span class="kw">true</span>;
+  }
+}
+        </div>
+
+        <div class="grid g3" style="margin-top:24px">
+          <div class="card"><div class="pill green">Imutabilidade</div><p style="margin-top:10px;font-size:.9rem;color:var(--ink-soft)">Registros não podem ser alterados retroativamente, garantindo integridade dos dados.</p></div>
+          <div class="card"><div class="pill green">Descentralização</div><p style="margin-top:10px;font-size:.9rem;color:var(--ink-soft)">A rede de produtores mantém cópias, eliminando a dependência de um único certificador.</p></div>
+          <div class="card"><div class="pill green">Automação</div><p style="margin-top:10px;font-size:.9rem;color:var(--ink-soft)">Contratos inteligentes executam regras de certificação sem intervenção manual.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ RASTREABILIDADE ============ -->
+      <section v-if="screen==='rastreabilidade'" class="screen">
+        <div class="eyebrow">Rastreabilidade por lote</div>
+        <h2 class="page-title">Do produtor ao consumidor, com QR Code</h2>
+        <p class="page-lead">Cada lote de tomate orgânico possui um QR Code único que abre o histórico completo de práticas do produtor e as etapas da cadeia produtiva registradas na blockchain. Selecione um lote para inspecionar.</p>
+
+        <div class="lote-grid">
+          <div v-for="l in lotes" :key="l.id" class="lote-card" :class="{sel:loteSel && loteSel.id===l.id}" @click="selecionarLote(l)">
+            <div class="lc-top">
+              <span class="lc-id">{{l.id}}</span>
+              <span class="pill" :class="l.status==='Certificado'?'green':'amber'">{{l.status}}</span>
+            </div>
+            <h4>{{l.variedade}}</h4>
+            <div class="lc-meta">{{l.produtor}}<br>{{l.localNome}}</div>
+            <div class="lc-foot"><span>{{l.peso}} · {{l.colheita}}</span><b>Ver QR →</b></div>
+          </div>
+        </div>
+
+        <div v-if="loteSel" class="card pad-lg" style="margin-top:24px">
+          <div class="qr-panel">
+            <div class="qr-box">
+              <div class="qr-svg" v-html="loteSel.qrSvg"></div>
+              <div class="qr-selo">{{loteSel.selo}}</div>
+              <div class="qr-cap">{{loteSel.qrUrl}}</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+                <div>
+                  <div class="eyebrow" style="margin-bottom:4px">Lote {{loteSel.lote}}</div>
+                  <h3 style="color:var(--green-900);font-size:1.4rem">{{loteSel.variedade}}</h3>
+                </div>
+                <span class="pill" :class="loteSel.status==='Certificado'?'green':'amber'">{{loteSel.status}}</span>
+              </div>
+              <div class="detail-grid">
+                <div class="result-row"><span>Produtor</span><b>{{loteSel.produtor}}</b></div>
+                <div class="result-row"><span>Propriedade</span><b>{{loteSel.propriedade}}</b></div>
+                <div class="result-row"><span>Local / SPG</span><b style="font-size:.78rem">{{loteSel.localNome}}</b></div>
+                <div class="result-row"><span>Responsável técnico</span><b style="font-size:.78rem">{{loteSel.responsavelTecnico}}</b></div>
+                <div class="result-row"><span>Área cultivada</span><b>{{loteSel.area}}</b></div>
+                <div class="result-row"><span>Irrigação</span><b>{{loteSel.irrigacao}}</b></div>
+                <div class="result-row"><span>Plantio</span><b>{{loteSel.plantio}}</b></div>
+                <div class="result-row"><span>Colheita</span><b>{{loteSel.colheita}}</b></div>
+                <div class="result-row"><span>Peso do lote</span><b>{{loteSel.peso}}</b></div>
+                <div class="result-row"><span>Preço praticado</span><b>{{loteSel.preco}}</b></div>
+                <div class="result-row"><span>Hash do bloco</span><b class="mono" style="font-size:.78rem">{{loteSel.hash}}</b></div>
+                <div class="result-row"><span>Selo</span><b style="font-size:.78rem">{{loteSel.selo}}</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid g2" style="margin-top:26px">
+            <div>
+              <h4 style="color:var(--green-900);margin-bottom:14px">Histórico de práticas do produtor</h4>
+              <div class="timeline">
+                <div v-for="(p,i) in loteSel.praticas" :key="i" class="tl-item">
+                  <div class="tl-date">{{p.data}}</div>
+                  <h5>{{p.titulo}}<span class="tl-tag">{{p.tipo}}</span></h5>
+                  <p>{{p.desc}}</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h4 style="color:var(--green-900);margin-bottom:14px">Etapas da cadeia produtiva</h4>
+              <div class="etapas">
+                <div v-for="(e,i) in loteSel.etapas" :key="i" class="etapa">
+                  <div class="st" :class="e.status">{{e.status==='concluida'?'✓':(e.status==='andamento'?'…':'○')}}</div>
+                  <div class="et-body"><h5>{{e.nome}}</h5><p>{{e.obs}}</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:24px">
+          <b>Como funciona:</b> o QR Code aponta para o identificador do lote na rede. Ao ser lido, o contrato inteligente recupera os registros imutáveis de cada etapa — insumos, manejo, auditoria do núcleo SPG e transporte — garantindo que o consumidor veja exatamente as práticas adotadas pelo produtor ao longo do tempo.
+        </div>
+      </section>
+
+      <!-- ============ SIMULADOR ============ -->
+      <section v-if="screen==='simulador'" class="screen">
+        <div class="eyebrow">Simulador interativo</div>
+        <h2 class="page-title">Projete a viabilidade do seu cenário</h2>
+        <p class="page-lead">Formulário orientado a objetos (getForm, setForm, validaForm, clearForm) que calcula VPL, TIR e economia estimada com a adoção do blockchain.</p>
+
+        <div class="grid g2">
+          <div class="card pad-lg">
+            <h4 style="color:var(--green-900);margin-bottom:18px">Parâmetros do projeto</h4>
+            <form @submit.prevent="simular" novalidate>
+              <div class="form-grid">
+                <div class="field" :class="{invalid:form.errors.local}">
+                  <label>Local / SPG</label>
+                  <select v-model="form.data.local" @change="onLocalChange">
+                    <option value="anc">Local 1 — ANC (Campinas)</option>
+                    <option value="ecovida">Local 2 — ECOVIDA (Sul)</option>
+                    <option value="coapoi">Local 3 — COAPOI (Ibiapaba)</option>
+                  </select>
+                </div>
+                <div class="field" :class="{invalid:form.errors.custo}">
+                  <label>Custo de produção anual (R$)</label>
+                  <input type="number" v-model.number="form.data.custo" :class="{err:form.errors.custo}" placeholder="26938.17">
+                  <span class="errmsg">{{form.errors.custo}}</span>
+                </div>
+                <div class="field" :class="{invalid:form.errors.receita}">
+                  <label>Receita anual estimada (R$)</label>
+                  <input type="number" v-model.number="form.data.receita" :class="{err:form.errors.receita}" placeholder="40000">
+                  <span class="errmsg">{{form.errors.receita}}</span>
+                </div>
+                <div class="field" :class="{invalid:form.errors.taxa}">
+                  <label>Taxa mínima de atratividade (%)</label>
+                  <input type="number" v-model.number="form.data.taxa" :class="{err:form.errors.taxa}" placeholder="10">
+                  <span class="errmsg">{{form.errors.taxa}}</span>
+                </div>
+                <div class="field">
+                  <label>Horizonte (anos)</label>
+                  <input type="number" v-model.number="form.data.anos" min="1" max="20">
+                </div>
+                <div class="field">
+                  <label>Benefício blockchain (%)</label>
+                  <input type="number" v-model.number="form.data.beneficio" step="0.01" placeholder="0.40">
+                  <span class="hint">Redução de custo com a tecnologia</span>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">▶ Calcular viabilidade</button>
+                <button type="button" class="btn btn-ghost" @click="preencher">Preencher exemplo</button>
+                <button type="button" class="btn btn-ghost" @click="limpar">Limpar</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card pad-lg">
+            <h4 style="color:var(--green-900);margin-bottom:18px">Resultado da simulação</h4>
+            <div v-if="!simResult" style="color:var(--muted);font-size:.92rem;padding:20px 0">
+              Preencha os parâmetros e clique em <b>Calcular viabilidade</b> para ver os indicadores projetados.
+            </div>
+            <div v-else class="result-panel" style="margin-top:0">
+              <div class="result-row"><span>VPL projetado</span><b :class="simResult.vpl>=0?'pos':'neg'">{{fmt(simResult.vpl)}}</b></div>
+              <div class="result-row"><span>TIR estimada</span><b>{{simResult.tir.toFixed(2).replace('.',',')}}%</b></div>
+              <div class="result-row"><span>Custo com blockchain</span><b>{{fmt(simResult.custoCom)}}</b></div>
+              <div class="result-row"><span>Economia anual</span><b class="pos">{{fmt(simResult.economia)}}</b></div>
+              <div class="result-row"><span>Payback simples</span><b>{{simResult.payback}}</b></div>
+              <div class="result-row"><span>Viabilidade</span><b :class="simResult.viavel?'pos':'neg'">{{simResult.viavel?'Viável ✓':'Inviável ✗'}}</b></div>
+            </div>
+            <div v-if="simResult" class="chart-box sm" style="margin-top:20px"><canvas id="chartSim"></canvas></div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:24px">
+          <b>Nota metodológica:</b> este simulador é uma ferramenta didática de projeção. Os cálculos usam fluxo de caixa constante e taxa de desconto informada; a análise de risco é complementada pela simulação de Monte Carlo abaixo.
+        </div>
+
+        <h3 class="section-h">Simulação de Monte Carlo</h3>
+        <p style="color:var(--ink-soft);font-size:.95rem;max-width:820px;margin-bottom:18px">
+          20.000 cenários gerados em <b>Python com numpy</b>, variando custo de produção (±8%), receita (±10%) e produtividade (±12%) por distribuição normal. O resultado mostra a distribuição do VPL e a probabilidade de o projeto ser viável (VPL &gt; 0).
+        </p>
+
+        <div class="card pad-lg">
+          <div class="mc-tabs">
+            <button v-for="(v,k) in mcData" :key="k" :class="{active:mcSel===k}" @click="setMc(k)">{{v.nome}}</button>
+          </div>
+          <div class="mc-stats">
+            <div class="mc-stat"><div class="l">VPL médio</div><div class="v">{{fmt(mcCur.media)}}</div></div>
+            <div class="mc-stat"><div class="l">VPL mediano</div><div class="v">{{fmt(mcCur.mediana)}}</div></div>
+            <div class="mc-stat"><div class="l">Intervalo P5–P95</div><div class="v" style="font-size:.95rem">{{fmt(mcCur.p5)}}<br>{{fmt(mcCur.p95)}}</div></div>
+            <div class="mc-stat"><div class="l">Prob. VPL &gt; 0</div><div class="v" style="color:var(--green-600)">{{mcCur.probPositivo.toFixed(1).replace('.',',')}}<small>%</small></div></div>
+          </div>
+          <div class="chart-box" style="height:320px"><canvas id="chartMC"></canvas></div>
+          <div class="grid g3" style="margin-top:18px">
+            <div class="result-row"><span>Desvio-padrão</span><b>{{fmt(mcCur.desvio)}}</b></div>
+            <div class="result-row"><span>Pior cenário</span><b class="neg">{{fmt(mcCur.min)}}</b></div>
+            <div class="result-row"><span>Melhor cenário</span><b class="pos">{{fmt(mcCur.max)}}</b></div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:20px">
+          <b>Leitura de risco:</b> em todos os três locais a probabilidade de VPL positivo supera 97%, indicando que a adoção do blockchain mantém o empreendimento viável mesmo sob variações de custo, receita e produtividade. O histograma mostra a concentração dos cenários em torno do VPL médio.
+        </div>
+      </section>
+
+      <!-- ============ ARQUITETURA ============ -->
+      <section v-if="screen==='arquitetura'" class="screen">
+        <div class="eyebrow">Arquitetura técnica</div>
+        <h2 class="page-title">MVC, RESTful e programação orientada a objetos</h2>
+        <p class="page-lead">Este site demonstra o padrão Model-View-Controller, uma camada de API RESTful simulada e formulários orientados a objetos com os métodos getForm, setForm, validaForm e clearForm.</p>
+
+        <div class="tabs">
+          <button v-for="t in archTabs" :key="t.id" :class="{active:archTab===t.id}" @click="archTab=t.id">{{t.label}}</button>
+        </div>
+
+        <div v-if="archTab==='mvc'">
+          <div class="arch-layer"><div class="lh"><span class="n">M</span><h4>Model — Dados e regras de negócio</h4></div><p>Classes <code>LocalModel</code> e <code>IndicadorModel</code> encapsulam os dados do estudo e os cálculos financeiros (VPL, TIR, economia).</p></div>
+          <div class="arch-layer"><div class="lh"><span class="n">V</span><h4>View — Interface reativa</h4></div><p>Camada Vue.js 3 que renderiza telas, abas, menu lateral e gráficos Chart.js, reagindo ao estado do Controller.</p></div>
+          <div class="arch-layer"><div class="lh"><span class="n">C</span><h4>Controller — Orquestração</h4></div><p>Classes <code>AppController</code> e <code>FormController</code> mediam Model e View, tratam eventos e chamam a API.</p></div>
+        </div>
+
+        <div v-if="archTab==='rest'">
+          <div class="card pad-lg">
+            <h4 style="color:var(--green-900);margin-bottom:14px">Endpoints RESTful simulados</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Método</th><th>Endpoint</th><th>Descrição</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="pill green">GET</span></td><td class="mono">/api/locais</td><td>Lista os três SPGs analisados</td></tr>
+                  <tr><td><span class="pill green">GET</span></td><td class="mono">/api/indicadores</td><td>Retorna VPL, TIR e custos</td></tr>
+                  <tr><td><span class="pill green">GET</span></td><td class="mono">/api/locais/:id</td><td>Detalhe de um local específico</td></tr>
+                  <tr><td><span class="pill amber">POST</span></td><td class="mono">/api/simulacao</td><td>Calcula viabilidade de um cenário</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:16px;font-size:.88rem;color:var(--ink-soft)">A camada <code>ApiService</code> simula respostas assíncronas com <code>Promise</code>, replicando o comportamento de um backend Node.js/Express.</p>
+          </div>
+        </div>
+
+        <div v-if="archTab==='oop'">
+          <div class="card pad-lg">
+            <h4 style="color:var(--green-900);margin-bottom:14px">Classe base FormController</h4>
+            <div class="code">
+<span class="kw">class</span> <span class="fn">FormController</span> {
+  <span class="fn">constructor</span>(initial = {}) { <span class="kw">this</span>.data = { ...initial }; <span class="kw">this</span>.errors = {}; }
+
+  <span class="fn">getForm</span>() { <span class="kw">return</span> { ...<span class="kw">this</span>.data }; }          <span class="cm">// lê o estado</span>
+  <span class="fn">setForm</span>(obj) { <span class="kw">this</span>.data = { ...<span class="kw">this</span>.data, ...obj }; } <span class="cm">// atualiza</span>
+  <span class="fn">validaForm</span>() { <span class="cm">/* regras de validação */</span> }
+  <span class="fn">clearForm</span>() { <span class="kw">this</span>.data = {}; <span class="kw">this</span>.errors = {}; }   <span class="cm">// limpa</span>
+}
+            </div>
+            <p style="margin-top:16px;font-size:.88rem;color:var(--ink-soft)">A classe <code>SimuladorForm</code> estende <code>FormController</code> e implementa as regras específicas do simulador, demonstrando herança e polimorfismo.</p>
+          </div>
+        </div>
+
+        <h3 class="section-h">Stack tecnológica</h3>
+        <div class="grid g4">
+          <div class="card"><div class="pill green">Frontend</div><p style="margin-top:10px;font-size:.88rem;color:var(--ink-soft)"><b>Vue.js 3</b> + JavaScript ES6+</p></div>
+          <div class="card"><div class="pill green">Backend</div><p style="margin-top:10px;font-size:.88rem;color:var(--ink-soft)"><b>Node.js</b> (RESTful)</p></div>
+          <div class="card"><div class="pill green">Alternativa</div><p style="margin-top:10px;font-size:.88rem;color:var(--ink-soft)"><b>React.js</b> (componentes)</p></div>
+          <div class="card"><div class="pill green">Padrão</div><p style="margin-top:10px;font-size:.88rem;color:var(--ink-soft)"><b>MVC</b> + OOP</p></div>
+        </div>
+      </section>
+
+      <!-- ============ VERSÃO REACT ============ -->
+      <section v-if="screen==='react'" class="screen">
+        <div class="eyebrow">Implementação alternativa</div>
+        <h2 class="page-title">Versão em React.js</h2>
+        <p class="page-lead">O mesmo conteúdo e a mesma arquitetura (MVC, RESTful e formulários OOP) reimplementados com React.js — componentes funcionais, hooks e a mesma camada de dados. Abra a versão React em uma página dedicada.</p>
+
+        <div class="react-banner">
+          <div class="rb-icon">⚛</div>
+          <div>
+            <h3>AgroChain · React Edition</h3>
+            <p>Componentes React 18, hooks (useState/useEffect/useMemo), classes Model/Controller e formulário com getForm, setForm, validaForm e clearForm — consumindo a mesma API RESTful simulada.</p>
+          </div>
+          <a href="react.html" class="btn btn-primary" style="background:#61dafb;color:#0b1f2e">Abrir versão React →</a>
+        </div>
+
+        <div class="grid g2">
+          <div class="card pad-lg">
+            <h4 style="color:var(--green-900);margin-bottom:12px">O que é compartilhado</h4>
+            <div class="flow">
+              <div class="flow-step"><div class="node">M</div><div class="body"><h4>Model</h4><p>As mesmas classes <code>LocalModel</code> e <code>IndicadorModel</code> com os dados do estudo.</p></div></div>
+              <div class="flow-step"><div class="node">C</div><div class="body"><h4>Controller</h4><p><code>AppController</code> e <code>FormController</code> idênticos — a lógica não muda entre frameworks.</p></div></div>
+              <div class="flow-step"><div class="node">API</div><div class="body"><h4>ApiService</h4><p>Mesma camada RESTful simulada com Promises.</p></div></div>
+            </div>
+          </div>
+          <div class="card pad-lg">
+            <h4 style="color:var(--green-900);margin-bottom:12px">O que muda no React</h4>
+            <div class="flow">
+              <div class="flow-step"><div class="node">⚛</div><div class="body"><h4>Componentes</h4><p>A View é composta por componentes funcionais em vez de templates Vue.</p></div></div>
+              <div class="flow-step"><div class="node">⚓</div><div class="body"><h4>Hooks</h4><p><code>useState</code> para estado, <code>useEffect</code> para efeitos e <code>useMemo</code> para cálculos.</p></div></div>
+              <div class="flow-step"><div class="node">↻</div><div class="body"><h4>Reatividade</h4><p>Re-renderização por mudança de estado, mantendo o padrão MVC na separação de responsabilidades.</p></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:22px">
+          <b>Nota:</b> a versão React é uma página separada (<code>react.html</code>) que carrega React 18 via CDN e reaproveita o mesmo arquivo de dados (<code>assets/data.js</code>), garantindo consistência de conteúdo entre as duas implementações.
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const { createApp, reactive, ref, computed, onMounted, nextTick, watch } = Vue;
+if (window.Chart) { Chart.defaults.animation = false; Chart.defaults.responsive = true; }
+
+/* ============================================================
+   MODEL — Dados e regras de negócio
+   ============================================================ */
+class LocalModel {
+  constructor(d){ Object.assign(this, d); }
+}
+
+class IndicadorModel {
+  constructor(d){ Object.assign(this, d); }
+  get economia(){ return this.custoSem - this.custoCom; }
+  get beneficioPct(){ return (this.economia / this.custoSem) * 100; }
+}
+
+/* ============================================================
+   API SERVICE — camada RESTful simulada (Promise)
+   ============================================================ */
+class ApiService {
+  constructor(){
+    this._locais = [
+      new LocalModel({id:'anc', nome:'ANC', nomeCompleto:'Associação de Agricultura Natural de Campinas e Região', regiao:'Local 1 · Campinas (SP)', fundacao:'1991', coord:'22°54\'21"S · 47°03\'39"O', altitude:'Planalto Atlântico', temp:'18°C a 23°C', chuva:'2000–3000 mm/ano', mercado:'Campinas e RMSP', descricao:'Fruto das ideias de produtores que já desenvolviam agricultura sustentável. Região de transição entre Planalto Atlântico e Depressão Periférica Paulista, com solos Latossolos (51%) e Argissolos (41%).', tags:['Latossolos 51%','Bacias Piracicaba/Capivari','Tomate e goiaba','Clima Cwa']}),
+      new LocalModel({id:'ecovida', nome:'ECOVIDA', nomeCompleto:'Rede Ecovida de Agroecologia', regiao:'Local 2 · Região Sul', fundacao:'1998', coord:'29°21\'20"S · 49°55\'28"O', altitude:'até 1398 m', temp:'16°C a 20°C', chuva:'1250–2000 mm/ano', mercado:'CEASA Sul/Sudeste', descricao:'Primeira rede de certificação participativa do Brasil, abrangendo Paraná, Santa Catarina e Rio Grande do Sul. Mais de 400 entidades e 30 núcleos, funcionando de forma horizontal e descentralizada.', tags:['400+ entidades','30 núcleos','3 estados','Mata Atlântica']}),
+      new LocalModel({id:'coapoi', nome:'COAPOI', nomeCompleto:'Cooperativa Agropecuária dos Produtores Orgânicos da Ibiapaba', regiao:'Local 3 · Serra da Ibiapaba (CE)', fundacao:'2015', coord:'03°52\'47"S · 40°57\'50"O', altitude:'800–1100 m', temp:'17°C a 24°C', chuva:'800–1100 mm/ano', mercado:'Fortaleza e Teresina', descricao:'Fundada em 2015, com história iniciada em 2001 pela OAPOI. Primeiro SPG da Serra da Ibiapaba no Ceará, com apoio do SEBRAE e da Ecovida. Comercializa em feiras livres e supermercados.', tags:['Primeiro SPG do CE','Apoio SEBRAE','Tomate e maracujá','Floresta Tropical Úmida']})
+    ];
+    this._indicadores = [
+      new IndicadorModel({local:'Local 1', nome:'ANC', vpl:7036.81, tir:26.93, custoSem:26938.17, custoCom:25497.56}),
+      new IndicadorModel({local:'Local 2', nome:'ECOVIDA', vpl:7208.44, tir:26.93, custoSem:33333.52, custoCom:31663.95}),
+      new IndicadorModel({local:'Local 3', nome:'COAPOI', vpl:6865.18, tir:27.00, custoSem:26091.67, custoCom:24617.75})
+    ];
+  }
+  _delay(data, ms=180){ return new Promise(res => setTimeout(()=>res(JSON.parse(JSON.stringify(data))), ms)); }
+  get(path){
+    if(path === '/api/locais') return this._delay(this._locais);
+    if(path === '/api/indicadores') return this._delay(this._indicadores);
+    const m = path.match(/^\/api\/locais\/(.+)$/);
+    if(m) return this._delay(this._locais.find(l=>l.id===m[1]) || null);
+    return Promise.reject(new Error('404 Not Found: '+path));
+  }
+  post(path, body){
+    if(path === '/api/simulacao') return this._delay(this._calcular(body));
+    return Promise.reject(new Error('404 Not Found: '+path));
+  }
+  _calcular(b){
+    const anos = b.anos || 5;
+    const taxa = (b.taxa || 10) / 100;
+    const custoCom = b.custo * (1 - (b.beneficio || 0)/100);
+    const fluxo = b.receita - custoCom;
+    let vpl = 0;
+    for(let t=1; t<=anos; t++){ vpl += fluxo / Math.pow(1+taxa, t); }
+    const tir = b.custo > 0 ? ((fluxo / b.custo) * 100) : 0;
+    const payback = fluxo > 0 ? (b.custo / fluxo) : Infinity;
+    return {
+      vpl: vpl,
+      tir: tir,
+      custoCom: custoCom,
+      economia: b.custo - custoCom,
+      payback: isFinite(payback) ? payback.toFixed(2).replace('.',',')+' anos' : '—',
+      viavel: vpl > 0,
+      fluxo: fluxo
+    };
+  }
+}
+
+/* ============================================================
+   FORM CONTROLLER — OOP base (getForm/setForm/validaForm/clearForm)
+   ============================================================ */
+class FormController {
+  constructor(initial = {}){
+    this.data = { ...initial };
+    this.errors = {};
+  }
+  getForm(){ return { ...this.data }; }
+  setForm(obj){ this.data = { ...this.data, ...obj }; return this; }
+  validaForm(){ this.errors = {}; return Object.keys(this.errors).length === 0; }
+  clearForm(){ this.data = {}; this.errors = {}; return this; }
+}
+
+class SimuladorForm extends FormController {
+  constructor(){
+    super({ local:'anc', custo:26938.17, receita:40000, taxa:10, anos:5, beneficio:0.40 });
+  }
+  validaForm(){
+    this.errors = {};
+    if(!this.data.custo || this.data.custo <= 0) this.errors.custo = 'Informe um custo maior que zero.';
+    if(!this.data.receita || this.data.receita <= 0) this.errors.receita = 'Informe uma receita maior que zero.';
+    if(this.data.taxa === '' || this.data.taxa === null || this.data.taxa < 0) this.errors.taxa = 'Taxa inválida.';
+    if(this.data.receita && this.data.custo && this.data.receita < this.data.custo)
+      this.errors.receita = 'Receita menor que o custo — projeto inviável.';
+    return Object.keys(this.errors).length === 0;
+  }
+}
+
+/* ============================================================
+   APP CONTROLLER — orquestra Model ↔ View
+   ============================================================ */
+class AppController {
+  constructor(api){ this.api = api; }
+  async carregarLocais(){ return this.api.get('/api/locais'); }
+  async carregarIndicadores(){ return this.api.get('/api/indicadores'); }
+  async simular(payload){ return this.api.post('/api/simulacao', payload); }
+}
+
+/* ============================================================
+   VUE APP — View
+   ============================================================ */
+createApp({
+  setup(){
+    const api = new ApiService();
+    const ctrl = new AppController(api);
+
+    const screen = ref('overview');
+    const sidebarOpen = ref(false);
+    const metTab = ref('custos');
+    const localTab = ref('anc');
+    const archTab = ref('mvc');
+    const lotes = ref(typeof LOTES_DATA !== 'undefined' ? LOTES_DATA : []);
+    const loteSel = ref(null);
+    const mcData = ref(typeof MC_DATA !== 'undefined' ? MC_DATA : {});
+    const mcSel = ref('anc');
+    const mcCur = computed(()=> mcData.value[mcSel.value] || {media:0,mediana:0,p5:0,p95:0,probPositivo:0,desvio:0,min:0,max:0,bins:[],counts:[]});
+
+    const navMain = [
+      {id:'overview', label:'Visão Geral', icon:'◈'},
+      {id:'contexto', label:'Contexto & Objetivos', icon:'❖'},
+      {id:'metodologia', label:'Metodologia', icon:'⚗'},
+      {id:'locais', label:'Locais de Estudo', icon:'◉'},
+      {id:'resultados', label:'Resultados', icon:'▤'}
+    ];
+    const navTech = [
+      {id:'blockchain', label:'Blockchain & SPG', icon:'⛓'},
+      {id:'rastreabilidade', label:'Rastreabilidade', icon:'▦'},
+      {id:'simulador', label:'Simulador', icon:'⚙'},
+      {id:'arquitetura', label:'Arquitetura', icon:'⌘'},
+      {id:'react', label:'Versão React', icon:'⚛'}
+    ];
+    const metTabs = [
+      {id:'custos', label:'Estrutura de custos'},
+      {id:'indicadores', label:'Indicadores'},
+      {id:'cenarios', label:'Cenários'}
+    ];
+    const archTabs = [
+      {id:'mvc', label:'MVC'},
+      {id:'rest', label:'RESTful'},
+      {id:'oop', label:'OOP / Forms'}
+    ];
+
+    const locais = ref([]);
+    const resultados = ref([]);
+    const simResult = ref(null);
+    const form = reactive(new SimuladorForm());
+
+    const currentLabel = computed(()=>{
+      const all = [...navMain, ...navTech];
+      const s = all.find(x=>x.id===screen.value);
+      return s ? s.label : '';
+    });
+
+    function go(id){ screen.value = id; sidebarOpen.value = false; window.scrollTo({top:0,behavior:'smooth'}); }
+
+    function selecionarLote(l){ loteSel.value = l; }
+    function setMc(k){ mcSel.value = k; nextTick().then(renderMcChart); }
+
+    function fmt(v){
+      return 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    function onLocalChange(){
+      const map = {anc:26938.17, ecovida:33333.52, coapoi:26091.67};
+      form.data.custo = map[form.data.local];
+    }
+    function preencher(){
+      form.setForm({ local:'anc', custo:26938.17, receita:40000, taxa:10, anos:5, beneficio:0.40 });
+      form.errors = {};
+    }
+    function limpar(){
+      form.clearForm();
+      form.setForm({ local:'anc', anos:5 });
+      simResult.value = null;
+    }
+    async function simular(){
+      if(!form.validaForm()) return;
+      const payload = form.getForm();
+      simResult.value = await ctrl.simular(payload);
+      await nextTick();
+      renderSimChart();
+    }
+
+    /* ---------- Charts ---------- */
+    let charts = {};
+    function destroyChart(k){ if(charts[k]){ charts[k].destroy(); delete charts[k]; } }
+
+    function renderOverviewCharts(){
+      const labels = resultados.value.map(r=>r.local);
+      destroyChart('vpl');
+      const cv = document.getElementById('chartVPL');
+      if(cv) charts.vpl = new Chart(cv, {
+        type:'bar',
+        data:{ labels, datasets:[{ label:'VPL (R$)', data:resultados.value.map(r=>r.vpl), backgroundColor:'#2d7a52', borderRadius:8, barThickness:46 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, grid:{color:'#eef2ec'}, ticks:{callback:v=>'R$ '+(v/1000)+'k'} }, x:{grid:{display:false}} } }
+      });
+      destroyChart('tir');
+      const ct = document.getElementById('chartTIR');
+      if(ct) charts.tir = new Chart(ct, {
+        type:'bar',
+        data:{ labels, datasets:[{ label:'TIR (%)', data:resultados.value.map(r=>r.tir), backgroundColor:'#d64533', borderRadius:8, barThickness:46 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:35, grid:{color:'#eef2ec'}, ticks:{callback:v=>v+'%'} }, x:{grid:{display:false}} } }
+      });
+      destroyChart('custo');
+      const cc = document.getElementById('chartCusto');
+      if(cc) charts.custo = new Chart(cc, {
+        type:'bar',
+        data:{ labels, datasets:[
+          { label:'Sem blockchain', data:resultados.value.map(r=>r.custoSem), backgroundColor:'#c9d6cd', borderRadius:8 },
+          { label:'Com blockchain', data:resultados.value.map(r=>r.custoCom), backgroundColor:'#2d7a52', borderRadius:8 }
+        ]},
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8}}}, scales:{ y:{ beginAtZero:true, grid:{color:'#eef2ec'}, ticks:{callback:v=>'R$ '+(v/1000)+'k'} }, x:{grid:{display:false}} } }
+      });
+    }
+
+    function renderResultCharts(){
+      const labels = resultados.value.map(r=>r.local);
+      destroyChart('economia');
+      const ce = document.getElementById('chartEconomia');
+      if(ce) charts.economia = new Chart(ce, {
+        type:'bar',
+        data:{ labels, datasets:[{ label:'Economia (R$)', data:resultados.value.map(r=>r.custoSem-r.custoCom), backgroundColor:'#3f9d6b', borderRadius:8, barThickness:40 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, grid:{color:'#eef2ec'} }, x:{grid:{display:false}} } }
+      });
+      destroyChart('beneficio');
+      const cb = document.getElementById('chartBeneficio');
+      if(cb) charts.beneficio = new Chart(cb, {
+        type:'doughnut',
+        data:{ labels, datasets:[{ data:resultados.value.map(r=>r.beneficioPct), backgroundColor:['#2d7a52','#3f9d6b','#c98a1b'], borderWidth:0 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}}} }
+      });
+    }
+
+    function renderSimChart(){
+      destroyChart('sim');
+      const cs = document.getElementById('chartSim');
+      if(!cs || !simResult.value) return;
+      const anos = form.data.anos || 5;
+      const labels = Array.from({length:anos},(_,i)=>'Ano '+(i+1));
+      const fluxo = simResult.value.fluxo;
+      const acum = []; let acc = -form.data.custo;
+      for(let i=0;i<anos;i++){ acc += fluxo; acum.push(acc); }
+      charts.sim = new Chart(cs, {
+        type:'line',
+        data:{ labels, datasets:[{ label:'Fluxo acumulado (R$)', data:acum, borderColor:'#2d7a52', backgroundColor:'rgba(45,122,82,.1)', fill:true, tension:.3, pointRadius:4, pointBackgroundColor:'#2d7a52' }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eef2ec'}, ticks:{callback:v=>'R$ '+(v/1000).toFixed(0)+'k'} }, x:{grid:{display:false}} } }
+      });
+    }
+
+    function renderMcChart(){
+      destroyChart('mc');
+      const cm = document.getElementById('chartMC');
+      if(!cm) return;
+      const d = mcCur.value;
+      const colors = d.bins.map(b => b >= 0 ? 'rgba(45,122,82,.75)' : 'rgba(214,69,51,.75)');
+      charts.mc = new Chart(cm, {
+        type:'bar',
+        data:{ labels: d.bins.map(b=>'R$ '+(b/1000).toFixed(0)+'k'),
+          datasets:[{ label:'Frequência', data:d.counts, backgroundColor:colors, borderRadius:2, barPercentage:1, categoryPercentage:1 }] },
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ title:(it)=>'VPL ≈ '+it[0].label, label:(it)=>it.raw+' cenários' } } },
+          scales:{ y:{ beginAtZero:true, grid:{color:'#eef2ec'}, title:{display:true,text:'Nº de cenários',color:'#7a8a80',font:{size:11}} },
+                   x:{ grid:{display:false}, ticks:{ maxTicksLimit:10, font:{size:10} } } } }
+      });
+    }
+
+    onMounted(async ()=>{
+      locais.value = await ctrl.carregarLocais();
+      resultados.value = await ctrl.carregarIndicadores();
+      await nextTick();
+      renderOverviewCharts();
+    });
+
+    watch(screen, async (s)=>{
+      await nextTick();
+      if(s==='overview') renderOverviewCharts();
+      if(s==='resultados') renderResultCharts();
+      if(s==='simulador'){ if(simResult.value) renderSimChart(); renderMcChart(); }
+      if(s==='rastreabilidade' && !loteSel.value && lotes.value.length) loteSel.value = lotes.value[0];
+    });
+
+    return {
+      screen, sidebarOpen, metTab, localTab, archTab,
+      navMain, navTech, metTabs, archTabs,
+      locais, resultados, simResult, form,
+      lotes, loteSel, mcData, mcSel, mcCur,
+      currentLabel, go, fmt, onLocalChange, preencher, limpar, simular,
+      selecionarLote, setMc
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
